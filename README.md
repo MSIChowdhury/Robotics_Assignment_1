@@ -1,89 +1,107 @@
-# 2026 Fall CS7389K Advanced Robotics and Autonomous Systems
+# CS7389K Advanced Robotics and Autonomous Systems
 
-## Programming Assignment: Milestone 1 (V1.15)
+## Assignment 1: Driving, Mapping, and Navigating with a Simulated Robot
 
-**Authors:** Minhyuk Park and Tsz-Chiu Au (Some very minor edits by MD Sameer Iqbal Chowdhury)
+**Authors:** Minhyuk Park, Tsz-Chiu Au, and MD Sameer Iqbal Chowdhury
 
 ## Introduction
 
-Welcome to CS7389K. We prepared a series of programming assignments to teach you how to program a mobile manipulator to perform a task. Each assignment is a milestone towards programming a robot to perform the task. In the first milestone, we intend to give you an idea of how to interact with ROBOTIS’ Turtlebot3 Waffle Pi with a Manipulator Arm using the Robot Operating System 2 (ROS2).
+In this assignment, you will set up the software for this course and use it to control a robot in a simulator. The robot is the ROBOTIS TurtleBot3 Waffle Pi with a robot arm. The simulator is a program called Gazebo, which shows a virtual robot in a virtual room. You will drive the robot with the keyboard, build a map of the room, and then let the robot drive to a goal by itself. You will use the same skills with the real robot in the next assignment.
 
-The first milestone is about simulating the mobile base (Turtlebot 3 Waffle Pi) in Gazebo, and running teleoperation, SLAM, and Navigation nodes. This verifies you have a working remote PC setup for simulating turtlebot3, as well as controlling the physical robot in future milestone assignments. This environment should also allow you to explore communication interfaces in ROS2 that will be useful in future milestones assignments. 
+The robot is controlled with ROS 2 (Robot Operating System 2), a set of tools that lets many small programs work together to run a robot. Each of these programs is called a node. We use the ROS 2 version called Humble.
 
-To do this, you will deploy our pre-configured Docker container that sets up all the software that is required for the assignment.
-Please refer to the following video for an explanation of what a Docker container environment is. 
+You are not required to write any code. You will run the provided programs, change one setting, and observe how it affects the robot.
 
-[https://www.youtube.com/watch?v=Gjnup-PuquQ](https://www.youtube.com/watch?v=Gjnup-PuquQ)
+**How to use this guide.** Please complete the steps in the order given. Each step begins with what you will learn. After the important commands, we show an example of the output that you should see, so that you can check your own results. Small differences, such as numbers and timestamps, are normal.
 
-Robot Operating System version is associated with Ubuntu Long-Term Support Versions (e.g. Ubuntu 22.04 with Humble). We are using **ROS 2 Humble in a Docker environment** for Remote-PC. You might find the official tutorial on ROS 2 Humble useful in this course:
+**Getting help.** The Doctoral Instructor Assistant can be contacted only by email at vsj23@txstate.edu. Please do not contact the instructor with questions about the assignments.
 
-[https://docs.ros.org/en/humble/Tutorials.html](https://docs.ros.org/en/humble/Tutorials.html)
+---
 
-You might find this video useful to understand the requirements of Milestone 1. Note that this video uses outdated software versions.
+## Submission Requirements (Please Read Before You Begin)
 
-<https://www.youtube.com/watch?v=8w3xhG1GPdo>
+You will submit **four video clips**. Every step that requires a recording is marked with "Recording required" at the very beginning of the step, so you will always know when to record.
 
-For all questions regarding milestone assignments and the robot, **you should contact the Doctoral Instructor Assistant via direct message on Slack**. Please do not contact the Instructor with questions regarding the milestone assignments. This is the URL for Slack for this course. 
+**Rules for all clips**
 
-<https://spring2026txstrobot.slack.com/>
+1. Each clip must be **one continuous recording with no editing**. Please do not cut, trim, speed up, or join any parts. If something goes wrong during a clip, please record the whole clip again from the beginning.
+2. Please film the clips with a phone or a camera. The film must show the computer screen, with the terminals, the Gazebo window, and the RViz window that the step uses, while one team member narrates what is happening.
+3. At the beginning of Clip 1, please show the face of every team member and say each member's name.
+4. Please name every clip with the convention `Assignment1_Group<number>_Clip<number>`. For example, the second clip of Group 2 is named `Assignment1_Group2_Clip2`.
+5. Please upload each clip to YouTube and set its visibility to **Unlisted**. Please use the clip name as the video title. Please do not upload the raw video files to Canvas.
+6. **Every team member** must paste all four links into Canvas under **Assignment 1**, even if the team recorded the clips together.
+7. Source code is **not** required for this assignment.
 
-### Environment Setup Requirement
+**The four clips**
 
-In this course, the **Remote PC** is the laptop that has been provided to you. Every instruction that is marked **[Remote PC]** is performed on this laptop.
+| Clip | File name (Group 2 as an example) | What the clip must show |
+| --- | --- | --- |
+| 1 | `Assignment1_Group2_Clip1` | The faces and names of all team members, and the simulated robot driving forward, driving backward, turning left, and turning right. |
+| 2 | `Assignment1_Group2_Clip2` | The map growing in RViz while you drive the robot, and the command that saves the finished map. |
+| 3 | `Assignment1_Group2_Clip3` | The robot driving by itself to two goals, one in an open area and one behind an obstacle, with the planned path visible in RViz. |
+| 4 | `Assignment1_Group2_Clip4` | The robot's behavior after you change one setting, while the narrator explains the change. |
 
-For this and future milestone assignments, you need an **x86 PC** to run the software necessary to run the simulation and to control a physical Turtlebot 3 robot. You can either use your own computer or offically supported **provided laptop in the robot room** to complete the assignment requirement. If you are interested in setting up the "Remote-PC" environment using your own laptop, you can look into the appendix of the assignment. The hardware requirement for "Remote-PC" is an X86 PC compatible with Ubuntu 24.04 LTS with Nvidia Graphics. You would also need a speaker and a microphone for milestone assignment 5 onwards. 
+---
 
-### Assignment Requirement
+## Before You Begin: What You Need and Which Terminal to Use
 
-You need to demonstrate that you have a working setup and can operate the turtlebot in simulation by making videos. This will also demonstrate that you have a working setup for working with a physical turtlebot in the next milestone assignment. Refer to the demo requirement section at the end of the milestone assignment on what to include in the video.
+**The Remote PC.** In this course, the **Remote PC** is the laptop that has been provided to you in the robot room. Everything in this assignment is done on this laptop, and all of the programs that you need are already installed on it.
 
-**[SUBMISSION RULES]**
+**Using your own computer (optional).** You may use your own computer instead if it has an Nvidia graphics card and runs Ubuntu 24.04. We cannot help you fix problems on your own computer. If you choose this option, please complete the [appendix](#appendix-optional-using-your-own-computer) first, and then start this guide at Step 5.
 
-* **Individual Submission:** **Every team member must submit the video link(s) separately to Canvas.** If the video is duplicated within a team, that is acceptable; however, this ensures that only active participants who have access to the team’s recordings can receive credit. 
+**Network.** The laptop needs the regular WiFi with internet access for Steps 3 and 4. The other steps run on the laptop alone. You do not need the robot's network, `small_blue_wifi`, in this assignment.
 
-* **Standardized Hosting:** **To manage file sizes, do not upload raw video files (e.g., MP4) directly to Canvas.** Instead, **upload your videos to YouTube (set as "Unlisted")** and submit the links in the text box on the submission page of the Canvas under Assignment 1.
+**Which terminal to use.** This assignment uses two kinds of terminals, and each step tells you which one to open.
 
-### Video Demo Requirements
+| Terminal | How to recognize it | Used for |
+| --- | --- | --- |
+| Laptop terminal (ordinary, no Docker) | The line begins with your group's username, for example `group2@` | Starting the container, and editing files |
+| Docker terminal | The line begins with `root@` | Every command that begins with `ros2` |
 
-Your group will **record** one or more video clips. The estimated total length of the video clips is approximately two and a half minutes. **While you do not need to perform complex editing, please keep the total duration to a few minutes to ensure it remains concise.** One group member should narrate the video, explaining each step as it's performed. At the beginning of the first video clip, please show every group member's face and state the names of all group members.
+**How to stop a program.** Please click on the terminal in which the program is running and press `Ctrl+C`. Please wait until the line that begins with `root@` appears again. When a step asks you to stop all programs, please do this in every Docker terminal.
 
-Your recording setup should be organized to show all relevant windows at once: the terminal(s) used for launching nodes, the Gazebo simulation window, and the RViz visualization window.
+---
 
-You do not need to edit the videos, and uploading **raw footage** will suffice. You can **split the demonstration into multiple videos if necessary** to show different parts of the requirement. 
+## Step 1: Watch a Video About Docker
 
-### Major Change Log
+**What you will learn:** You will learn what a Docker container is, because all of the software for this course runs inside one.
 
-#### v1.1
-- Instruction updated to show how to reset docker container, should you find something wrong with the container within individual accounts. (It should use cached data and cost minimal time to do it)
-- Instruction updated in Nav2
+Please watch the following video: <https://www.youtube.com/watch?v=Gjnup-PuquQ>
 
-#### v1.0
-- Instruction updated to support the latest Nvidia GPUs (SM120) using a Docker container.
-- **Major Update:** Migrated remote PC Docker environment to Ubuntu 22.04 and ROS 2 Humble.
+A Docker container is a self-contained environment that holds a program together with all of the software that it depends on. Because everything is packaged together, the program runs in the same way on every computer.
 
---- 
+---
 
-# Part 1 - Environment Setup
+## Step 2: Log In to the Laptop
 
-We need you to prepare a **Ubuntu 22.04 Docker** environment for the course milestones and the final project. From now onwards, it will be called ‘Remote PC’, and the **Remote PC** is the laptop that has been provided to you. It will provide you with a simulated environment for the robot, the necessary Artificial Intelligence software, and the necessary visualization tools you need to interface with both the simulated and the physical robot. We highly recommend that you use the provided laptop. Nevertheless, you should be able to deploy this Docker container on your own computer, provided you have the necessary hardware, such as an Nvidia GPU. Please refer to the appendix for instructions on how to setup 'Remote PC' environment on your computer. 
+**What you will learn:** You will set up your group's account on the laptop.
 
-The following instructions for environment setup are of our own, based on a manual provided by the manufacturer, Robotis. Please select Humble on the website.
-**(Original URL)**
-<https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/#pc-setup>
+Please log in to the account that matches your group number. For the first login, the password is the same as your group's name. For example, the password for `group1` is `group1`. Please do not log in to the account of another group.
 
-The above manual might help you if you are not comfortable with the provided instructions.
+The following command changes your password, which protects your group's work. Please open an ordinary terminal, and copy and paste the command and run it:
 
-## Preparing ROS 2 environment for the *provided Laptop* as the ‘Remote PC’.
+```bash
+passwd
+```
 
-Please log in to the account corresponding to your group number. You would be asked to set up a first-time password.
+The command asks for the current password once and for the new password twice. Nothing appears on the screen while you type a password, and this is normal. Then you will see something like this:
 
-For the **provided laptop**, all the programs you need are preinstalled. However, you still need to **set up a Docker environment for your account**. For your first login, the **password for your group would be the same as your group's name**. For example, the password for group1 would be group1. **Reset your group's password with the passwd command after your first login** to protect your account. Please do not attempt to set a password or log onto a group number other than your assigned group number. 
+```text
+passwd: password updated successfully
+```
 
-# Part 1: Container Setup and How to Use Docker
+Please share the new password with your team members.
 
-## Container Setup
+---
 
-1. **Clone the course Docker repository:**
+## Step 3: Download the Course Files
+
+**What you will learn:** You will create the folder that you will use for the whole course.
+
+**Network required: the regular WiFi with internet access.**
+
+Please perform this step in an ordinary **laptop terminal**. The following lines create the folder `turtlebot_docker` with a folder `my_code` inside it, download (clone) the assignment repository from GitHub, and copy the two files that describe the Docker container. Please copy and paste them and run them:
+
 ```bash
 mkdir -p ~/turtlebot_docker
 cd ~/turtlebot_docker
@@ -93,246 +111,464 @@ cp Robotics_Assignment_1/Dockerfile Dockerfile
 cp Robotics_Assignment_1/docker-compose.yml docker-compose.yml
 ```
 
-2. **Build and Start the Container:**
-We have provided a `docker-compose.yml` file that automates the build process and sets up the necessary volume mappings (shared folders) and display settings.
+Then you will see something like this:
 
-**We recommend doing this when you find weird behaviors while doing your assignment, e.g. Rviz not communicating with Gazebo during Nav2**
+```text
+Cloning into 'Robotics_Assignment_1'...
+remote: Enumerating objects: 40, done.
+...
+```
+
+---
+
+## Step 4: Build the Docker Container
+
+**What you will learn:** You will build the container that holds ROS 2, Gazebo, and all of the other software for this course. You only need to do this once.
+
+**Network required: the regular WiFi with internet access.**
+
+Please perform this step in an ordinary **laptop terminal**. The following two lines go to the course folder, and then build the container and start it. The parts `HOST_UID` and `USER_HOME` give Docker your user ID and your home folder, which the container needs for sound in Assignment 5. Please copy and paste them and run them:
 
 ```bash
-# Build and start the container in detached mode
 cd ~/turtlebot_docker
 HOST_UID=$(id -u) USER_HOME=$HOME docker compose up -d --build
-
 ```
 
-*Note: This process may take a long time depending on your internet speed as it downloads ROS 2 Humble and builds the simulation packages.*
+**Please be patient.** The first build downloads and compiles a lot of software, so it can take a long time, depending on the speed of the internet. Please do not close the terminal while it is running. When it is finished, you will see something like this at the end:
 
-## How to use Docker
+```text
+ ✔ Container remote_pc_humble  Started
+```
 
-You should start the container itself every time you reboot the computer. Please refer to **Start the Container** step below.
+---
 
-Once the container is running, you can enter it and run the simulation examples. You can enter it in multiple terminal windows to get multiple terminal windows of the container.
+## Step 5: Open a Docker Terminal
 
-*For those not familiar with Docker, you need to enter the container and use the container's terminal/shell, or the software given in milestones will not run!*
+**What you will learn:** You will learn how to start the container and how to open a terminal inside it. You will do this at the beginning of every work session, in this assignment and in the later ones.
 
-1. **Enable GUI Permissions:**
-Since the simulation runs inside Docker but displays on your host screen, you need to allow local connections to the X server. This needs to be done every boot:
+Please perform this step in an ordinary **laptop terminal**. Please run the three commands below, one after the other.
+
+The first command allows the container to open windows on the laptop's screen. It is needed again every time the laptop restarts. Please copy and paste the following command and run it:
+
 ```bash
 xhost +local:root
-
 ```
-*You need to run this command again if you restart your computer.*
 
-2. **Start the Container. You only need to do it once every boot unless you stop the environment by composing down:**
+The second command starts the container in the background. If the container is already running, running this command again does no harm. Please copy and paste the following command and run it:
 
 ```bash
-# Build and start the container in detached mode without building.
-cd ~/turtlebot_docker
-HOST_UID=$(id -u) USER_HOME=$HOME docker compose up -d 
-
+cd ~/turtlebot_docker && HOST_UID=$(id -u) USER_HOME=$HOME docker compose up -d
 ```
 
-3. **Enter the Container:**
+The third command opens a terminal inside the container. Please copy and paste the following command and run it:
+
 ```bash
 docker exec -it remote_pc_humble bash
-
 ```
 
-4. **Verify ROS 2 Environment:**
-Inside the container, verify that ROS 2 Humble is active:
+Then you will see something like this. The `root@` at the beginning of the line shows that you are now inside the container:
+
+```text
+root@your-laptop-name:~/turtlebot3_ws#
+```
+
+**To open another Docker terminal,** please open a new terminal window and run only the third command again. The later steps use up to four Docker terminals at the same time.
+
+The following command checks that ROS 2 is ready. Please copy and paste it and run it in the Docker terminal:
+
 ```bash
 printenv | grep ROS
-# Expected output:
-# ROS_DISTRO=humble
-# ROS_DOMAIN_ID=30 (or similar)
-
 ```
 
-5. **Stopping the Environment:**
-When you are finished, you can stop the container from your host terminal:
+Then you will see several lines, which include these two:
+
+```text
+ROS_DISTRO=humble
+ROS_DOMAIN_ID=30
+```
+
+---
+
+## Step 6: Learn Where to Save Your Files
+
+**What you will learn:** You will learn which files are kept and which files are lost when the container is removed. This prevents you from losing your work.
+
+The container is temporary. When it is removed, everything that you created or installed inside it is lost, with one exception: the shared folder. This folder has two names:
+
+- On the laptop, it is `~/turtlebot_docker/my_code`.
+- Inside the container, it is `~/my_code`.
+
+These are the same folder. A file that you save under one name appears immediately under the other name, and it is kept even if the container is removed. **Please save everything that you want to keep in this folder.**
+
+When you are finished working for the day, you can remove the container with the following command. Please run it in an ordinary **laptop terminal**, and only after you have saved your files in the shared folder. You do not need to run it now.
+
 ```bash
+cd ~/turtlebot_docker && docker compose down
+```
+
+The next time you work, please start again with Step 5.
+
+---
+
+## Step 7: Start the Simulator
+
+**What you will learn:** You will start Gazebo, the program that simulates the robot and the room around it.
+
+Please perform this step in **Docker terminal 1**. The following command opens Gazebo and places the robot in a room with nine round pillars. Please copy and paste it and run it:
+
+```bash
+ros2 launch turtlebot3_manipulation_gazebo gazebo.launch.py
+```
+
+Then you will see the Gazebo window with the robot and the pillars. The first start can take a minute or more. The terminal prints many lines, and near the end you will see something like this, which means that the robot is ready:
+
+```text
+[spawner_imu_broadcaster]: Configured and activated imu_broadcaster
+```
+
+Please keep this terminal running.
+
+**If the window does not appear,** please check that you ran `xhost +local:root` in Step 5. **If the robot does not appear,** please stop the program with `Ctrl+C`, run `docker restart remote_pc_humble` in a laptop terminal, open a new Docker terminal, and try again.
+
+---
+
+## Step 8: Drive the Robot with the Keyboard
+
+**What you will learn:** You will learn how to control a robot by hand, which is called teleoperation.
+
+The simulator from Step 7 must still be running. Please open **Docker terminal 2**. The following command starts the servo node, a helper program that must run before you can control the robot's arm with the keyboard. Please copy and paste it and run it:
+
+```bash
+ros2 launch turtlebot3_manipulation_moveit_config servo.launch.py
+```
+
+The terminal prints many lines. A red line that says `No 3D sensor plugin(s) defined for octomap updates` is normal. Please keep this terminal running.
+
+Please open **Docker terminal 3**. The following command starts the keyboard control program. Please copy and paste it and run it:
+
+```bash
+ros2 run turtlebot3_manipulation_teleop turtlebot3_manipulation_teleop
+```
+
+Then you will see this menu:
+
+```text
+Reading from keyboard
+---------------------------
+Joint Control Keys:
+  1/q: Joint1 +/-
+  2/w: Joint2 +/-
+  3/e: Joint3 +/-
+  4/r: Joint4 +/-
+Use o|p to open/close the gripper.
+
+Command Control Keys:
+  i: Move up
+  k: Move down
+  l: Move right
+  j: Move left
+  space bar: Move stop
+---------------------------
+'ESC' to quit.
+```
+
+Please click on terminal 3 before you press any keys, because the program only receives keys while its terminal is selected. The keys for driving work like this:
+
+| Key | What it does |
+| --- | --- |
+| `i` | Adds forward speed |
+| `k` | Reduces forward speed. If you keep pressing it, the robot drives backward |
+| `j` | Adds turning speed to the left |
+| `l` | Adds turning speed to the right |
+| Space bar | Stops the robot |
+
+**The robot keeps moving after you release a key.** Each press changes the speed by a small amount, and the robot keeps that speed until you change it or press the space bar. For example, pressing `i` three times prints something like this:
+
+```text
+[servo_keyboard_input]: LINEAR VEL : 0.01
+[servo_keyboard_input]: LINEAR VEL : 0.02
+[servo_keyboard_input]: LINEAR VEL : 0.03
+```
+
+Please press `i` about ten times to see clear movement, and then press the space bar. Please practice until you can drive around a pillar without touching it.
+
+---
+
+## Step 9: Record Clip 1 (Driving the Robot)
+
+**Recording required:** Please record this step as one continuous video without editing. Please name the clip `Assignment1_Group<number>_Clip1`, for example `Assignment1_Group2_Clip1`.
+
+**What you will learn:** You will practice explaining how the robot is controlled.
+
+**At the very beginning of the clip, please show the face of every team member and say each member's name.** Then please film the laptop screen, with the Gazebo window and terminal 3 both visible.
+
+Please drive the robot **forward**, then **backward**, then turn it **left**, and then turn it **right**. Please press the space bar between the movements, and please say aloud which key you are pressing. The clip should be about one minute long.
+
+When you are finished, please press `Esc` in terminal 3, and then stop the programs in terminals 1 and 2 with `Ctrl+C`.
+
+---
+
+## Step 10: Build a Map of the Room
+
+**What you will learn:** You will learn how a robot builds a map of a room that it has not seen before. This is called SLAM (Simultaneous Localization and Mapping), because the robot finds its own position and draws the map at the same time. The robot measures the distance to the walls and pillars with a rotating laser sensor called a lidar.
+
+This step uses four Docker terminals. Please start the programs in this order.
+
+**Docker terminal 1:** Please start the simulator, and wait until the robot appears:
+
+```bash
+ros2 launch turtlebot3_manipulation_gazebo gazebo.launch.py
+```
+
+**Docker terminal 2:** The following command starts Cartographer, the program that builds the map. It also opens RViz, a window that shows what the robot knows about its surroundings:
+
+```bash
+ros2 launch turtlebot3_manipulation_cartographer cartographer.launch.py
+```
+
+Then you will see the RViz window with the first part of the map around the robot. Messages such as `Message Filter dropping message` in the terminal are normal.
+
+**Docker terminal 3:** Please start the servo node:
+
+```bash
+ros2 launch turtlebot3_manipulation_moveit_config servo.launch.py
+```
+
+**Docker terminal 4:** Please start the keyboard control program:
+
+```bash
+ros2 run turtlebot3_manipulation_teleop turtlebot3_manipulation_teleop
+```
+
+Please drive the robot slowly through the whole room, using the keys from Step 8. Then you will see the map grow in RViz. White areas are free space, black lines are walls and pillars, and the remaining areas have not been seen yet. Please continue until the outer wall is closed and every pillar is visible. A complete map is important, because the robot uses it to drive by itself in Step 13.
+
+**If the map becomes crooked or shows walls twice,** the robot was probably driving or turning too fast. Please stop all of the programs, and start this step again.
+
+---
+
+## Step 11: Save the Map
+
+**What you will learn:** You will learn how to save the map to a file, so that you can use it later.
+
+Please keep all of the programs from Step 10 running. Please press the space bar in terminal 4 to stop the robot. Then please open one more Docker terminal. The following command saves the map in your shared folder. Please copy and paste it and run it:
+
+```bash
+ros2 run nav2_map_server map_saver_cli -f ~/my_code/map
+```
+
+Then you will see something like this:
+
+```text
+[map_saver]: Saving map from 'map' topic to '/root/my_code/map' file
+[map_io]: Received a 111 X 114 map @ 0.05 m/pix
+[map_saver]: Map saved successfully
+```
+
+Yellow lines that begin with `[WARN]` and mention a default value are normal. The command creates two files: `map.pgm` is the picture of the map, and `map.yaml` describes its size and position.
+
+**If you see `Failed to spin map subscription`,** the map was not received in time. Please check that Cartographer is still running in terminal 2, and run the command again.
+
+---
+
+## Step 12: Record Clip 2 (Building and Saving a Map)
+
+**Recording required:** Please record this step as one continuous video without editing. Please name the clip `Assignment1_Group<number>_Clip2`, for example `Assignment1_Group2_Clip2`.
+
+**What you will learn:** You will show that you can map a room from the beginning.
+
+Please stop all of the programs, and start the four programs from Step 10 again. Please start filming when the first part of the map is visible in RViz. The film must show the Gazebo window and the RViz window at the same time.
+
+Please drive the robot through the room while the map grows, and please explain aloud what the lidar sees. When the map is complete, please save it on camera with the command from Step 11. This replaces the map that you saved before, so please make sure that the new map is complete.
+
+When you are finished, please stop all of the programs.
+
+---
+
+## Step 13: Let the Robot Drive by Itself
+
+**What you will learn:** You will learn how a robot uses a map to plan a path and drive to a goal without your help. This is called navigation, and the program that does it is called Nav2 (Navigation2).
+
+**Docker terminal 1:** Please start the simulator, and wait until the robot appears:
+
+```bash
+ros2 launch turtlebot3_manipulation_gazebo gazebo.launch.py
+```
+
+**Docker terminal 2:** The following command starts Nav2 with the map that you saved, and opens RViz. The words `use_sim_time` in the name mean that Nav2 follows the simulator's clock. Please copy and paste the command and run it:
+
+```bash
+ros2 launch turtlebot3_manipulation_navigation2 navigation2_use_sim_time.launch.py map_yaml_file:=$HOME/my_code/map.yaml
+```
+
+Then you will see your map in RViz. The keyboard control program is not needed in this step. **Please do not run it, because it would compete with Nav2 for control of the robot.**
+
+**First, tell the robot where it is.** Nav2 does not know the robot's position on the map until you give it a first estimate. Until then, warnings such as `Please set the initial pose` are normal.
+
+1. Please click the **2D Pose Estimate** button at the top of the RViz window.
+2. Please find the robot's position on the map. The simulator always places the robot at the same spot, so this is the place where you started driving in Step 10. The Gazebo window shows you where that is.
+3. Please press the mouse button at that position, drag the green arrow in the direction that the robot is facing, and release the button.
+
+Then you will see the robot appear on the map, with colored areas around the walls and pillars. The colored dots from the lidar should lie on top of the black walls. If they do not match, please repeat these three actions.
+
+**Then, give the robot a goal.**
+
+1. Please click the **Nav2 Goal** button at the top of the RViz window.
+2. Please press the mouse button at a free place on the map, drag the arrow in the direction that the robot should face when it arrives, and release the button.
+
+Then you will see a line on the map, which is the planned path, and the robot starts to drive along it immediately. Please try a goal in an open area first, and then a goal on the other side of a pillar.
+
+**If the robot does not move,** please check these points in order:
+
+1. The command contains `navigation2_use_sim_time.launch.py`, and not `navigation2.launch.py`. The second file is for the real robot. In the simulator, it causes errors such as `Transform data too old`, and the robot never finishes its goal.
+2. You have set the position with **2D Pose Estimate**.
+3. The goal is in a white area of the map, and not close to a wall or a pillar.
+
+---
+
+## Step 14: Record Clip 3 (Navigation)
+
+**Recording required:** Please record this step as one continuous video without editing. Please name the clip `Assignment1_Group<number>_Clip3`, for example `Assignment1_Group2_Clip3`.
+
+**What you will learn:** You will practice explaining how a robot plans a path and follows it.
+
+Please stop all of the programs, and start the two programs from Step 13 again. Please film the Gazebo window and the RViz window at the same time, and show the following:
+
+1. Set the robot's position with **2D Pose Estimate**.
+2. **Goal 1:** Send the robot to a place in an open area. Please wait until it arrives.
+3. **Goal 2:** Send the robot to a place where it must drive around at least one pillar. Please wait until it arrives.
+
+For each goal, please point out the planned path in RViz while the robot follows it. Please remember where you placed Goal 2, because you will use the same goal again in Step 16.
+
+When you are finished, please stop all of the programs.
+
+---
+
+## Step 15: Change a Navigation Setting
+
+**What you will learn:** You will learn that a robot's behavior depends on settings called parameters, and you will see the effect of changing one.
+
+The parameter in this step is `inflation_radius`. It sets how far from a wall or a pillar, in meters, Nav2 still treats the space as less desirable to drive through. In RViz, you can see this space as the colored area around each obstacle.
+
+**First, make your own copy of the settings file.** Please open a **Docker terminal**. The following two lines copy the file to your shared folder and allow you to edit it from the laptop. The original file stays unchanged, so you cannot break anything. Please copy and paste them and run them:
+
+```bash
+cp $(ros2 pkg prefix --share turtlebot3_manipulation_navigation2)/param/turtlebot3_use_sim_time.yaml ~/my_code/my_nav_params.yaml
+chmod a+rw ~/my_code/my_nav_params.yaml
+```
+
+**Next, edit your copy.** Please open an ordinary **laptop terminal**. The following command opens the file in `nano`, a text editor that works inside the terminal. Please copy and paste it and run it:
+
+```bash
+nano ~/turtlebot_docker/my_code/my_nav_params.yaml
+```
+
+Please press `Ctrl+W`, type `inflation_radius`, and press `Enter` to find the setting. It appears **two times** in the file, so please press `Ctrl+W` and `Enter` again to find the second one. Both lines look like this:
+
+```yaml
+inflation_radius: 0.55
+```
+
+Please change the number in **both** places, and do not change the spaces at the beginning of the lines:
+
+```yaml
+inflation_radius: 1.0
+```
+
+Please press `Ctrl+O` and then `Enter` to save, and then `Ctrl+X` to leave the editor.
+
+**Finally, run the navigation with your settings.** Please start the simulator in **Docker terminal 1**, as in Step 13. Then please run the following command in **Docker terminal 2**. It is the command from Step 13 with one addition, `params_file`, which tells Nav2 to use your copy of the settings:
+
+```bash
+ros2 launch turtlebot3_manipulation_navigation2 navigation2_use_sim_time.launch.py map_yaml_file:=$HOME/my_code/map.yaml params_file:=$HOME/my_code/my_nav_params.yaml
+```
+
+Please set the robot's position with **2D Pose Estimate**. Then you will see that the colored areas around the walls and pillars are wider than before. Please send the robot to the same Goal 2 as in Step 14, and compare the planned path and the robot's movement with what you saw before. The path may take a different route around the pillars.
+
+**If Nav2 stops with an error,** the file probably contains a typing mistake. Please make a new copy with the two lines at the beginning of this step, and edit it again.
+
+**Optional:** You may change a different parameter instead. The lists in [Additional Reading](#additional-reading) explain the most useful ones.
+
+---
+
+## Step 16: Record Clip 4 (The Effect of a Setting)
+
+**Recording required:** Please record this step as one continuous video without editing. Please name the clip `Assignment1_Group<number>_Clip4`, for example `Assignment1_Group2_Clip4`.
+
+**What you will learn:** You will practice describing an experiment: what you changed, what you expected, and what happened.
+
+Please stop all of the programs, and start the two programs from Step 15 again. Please film the changed file first, and then the Gazebo window and the RViz window while the robot drives to Goal 2. While you film, please say the following aloud:
+
+1. Which file and which parameter you changed.
+2. The original value and the new value.
+3. What changed in the robot's behavior, compared with Clip 3, and why you think it changed.
+
+When you are finished, please stop all of the programs.
+
+---
+
+## Step 17: Final Check and Submission
+
+**What you will learn:** You will confirm that you have everything that the assignment requires before you submit.
+
+Please check that each of the following four clips exists, and please tick every box before you submit.
+
+- [ ] **Clip 1** (`Assignment1_Group<number>_Clip1`) shows the faces and names of all team members, and the robot driving forward, backward, left, and right.
+- [ ] **Clip 2** (`Assignment1_Group<number>_Clip2`) shows the map growing in RViz while the robot drives, and the command that saves the map.
+- [ ] **Clip 3** (`Assignment1_Group<number>_Clip3`) shows the robot reaching two goals by itself, with the planned path visible, and Goal 2 is behind an obstacle.
+- [ ] **Clip 4** (`Assignment1_Group<number>_Clip4`) shows the effect of the changed parameter, while the narrator names the file, the parameter, the old value, and the new value.
+
+Please also confirm the following rules before you upload:
+
+- [ ] Every clip is one continuous recording with no editing.
+- [ ] Every clip shows the laptop screen clearly, with a team member narrating.
+- [ ] Every clip is named with the convention `Assignment1_Group<number>_Clip<number>`.
+
+To submit, please upload each clip to YouTube and set its visibility to **Unlisted**, using the clip name as the title. Then every team member must paste all four links into Canvas under **Assignment 1**, even if the team recorded the clips together. Please do not upload the raw video files to Canvas. Source code is **not** required for this assignment.
+
+**Please keep the container.** The later assignments use the same container and the same `my_code` folder.
+
+---
+
+## Additional Reading
+
+Everything in this section is optional.
+
+### Useful Links
+
+- The official ROS 2 Humble tutorials: <https://docs.ros.org/en/humble/Tutorials.html>
+- A video overview of the tasks in this assignment. It uses older software versions: <https://www.youtube.com/watch?v=8w3xhG1GPdo>
+- The ROBOTIS manual that this assignment is based on. Please select **Humble** at the top of each page:
+  - Computer setup: <https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/#pc-setup>
+  - Simulation with the robot arm: <https://emanual.robotis.com/docs/en/platform/turtlebot3/manipulation/#simulation>
+  - SLAM: <https://emanual.robotis.com/docs/en/platform/turtlebot3/slam/>
+  - Navigation: <https://emanual.robotis.com/docs/en/platform/turtlebot3/navigation/>
+
+The SLAM and Navigation pages describe the TurtleBot3 without the arm, so some commands and file names there are different.
+
+### More About the Docker Container
+
+**Pausing instead of removing.** `docker compose stop` and `docker compose start` pause and continue the container without losing the files inside it. For this course, we recommend `docker compose down`, because a fresh start also clears problems in the simulator.
+
+**Resetting the container.** If the simulator behaves strangely, for example if RViz does not receive data from Gazebo, please run the following lines in a laptop terminal. They remove the container and build it again. Your files in `my_code` are kept.
+
+```bash
+cd ~/turtlebot_docker
 docker compose down
-
+HOST_UID=$(id -u) USER_HOME=$HOME docker compose up -d --build
 ```
-6. **Critical Concept: The Container is Temporary (Immutable)**
 
-It is vital to understand that a Docker container is **ephemeral**. This means it resets to its original "factory settings" every time you delete it (via `docker compose down`) and restart it.
+**Installing more software permanently.** Software that you install inside a running container is lost when the container is removed. To keep it, please add the installation command, for example `RUN pip3 install scipy`, to `~/turtlebot_docker/Dockerfile` before the last line. Then please run the three lines above.
 
-* **What is lost:** If you run `sudo apt install <package>` or create a file inside the container's home folder (e.g., `/root/`), those changes **will vanish** when the container is stopped.
-* **What is safe:** Only files stored in the **Shared Folder** (see Section 8) are safe.
-* **Temporary Testing:** It is perfectly fine to install a package manually or edit a system config file inside the container to test a fix. Just remember that you must repeat that step next time, or make the change permanent (see Section 9).
+### SLAM Parameters
 
-7. **Restarting the Container**
-
-If you just want to "pause" your work without losing the container's temporary state, you can use `docker compose stop` and `docker compose start`. However, for this course, we generally recommend fully shutting down (`down`) to clear simulation glitches.
-
-8. **The Shared Folder: Where to Save Your Code**
-
-To prevent losing your homework, we use a feature called **Volume Mapping** (Shared Folders). This creates a direct "tunnel" between a specific folder on your real computer (Host) and a folder inside the Docker container.
-
-* **On your Host:** The folder is `~/turtlebot_docker/my_code`.
-* **Inside Docker:** The folder is mapped to `~/my_code`.
-
-**How to use it:**
-
-1) Create your Python scripts and ROS packages **inside this folder**.
-2) If you edit a file in this folder on your laptop (using VS Code, Sublime, etc.), the change appears **instantly** inside the Docker container.
-3) Even if you delete the container completely, files in this folder remain safe on your laptop.
-
-9. **Advanced: Modifying the Docker Image (Rebuilding)**
-
-Let's say you need a new system library (e.g., `scipy` or a new `apt` package) permanently on your Docker Image. We can rebuild the Docker image by the following:
-
-1. **Edit the Dockerfile:** Open the `Dockerfile` in your host text editor. Add the installation command (e.g., `RUN pip3 install scipy`) in the appropriate section.
-2. **Rebuild the Container:** You must tell Docker to rebuild the image based on your changes. Run the following command from your host terminal:
+If you would like to change a SLAM parameter, the settings are in the file `turtlebot3_2d.lua`. Please open a Docker terminal and run the following lines. The second line opens the file in `vim`. Please press `i` to start typing, and when you are finished, press `Esc`, type `:wq`, and press `Enter`.
 
 ```bash
-docker compose up -d --build
-
+cd ~/turtlebot3_ws/install/turtlebot3_manipulation_cartographer/share/turtlebot3_manipulation_cartographer/config
+vim turtlebot3_2d.lua
 ```
 
-The `--build` flag forces Docker to read the `Dockerfile` again and install the new software.
-
-# Part 2 - Testing Your Setup Through Simulation
-
-Next, we need you to demonstrate your setup with teleoperation and running SLAM and Navigation.
-
-## Teleoperation Simulation
-
-This manual is based on the following manual for Humble.
-
-**(Original URL)**
-<https://emanual.robotis.com/docs/en/platform/turtlebot3/manipulation/#simulation>
-
-This manual assumes you have completed Part 1 on setting up your remote PC. Please enter the container and work within the container.
-
-**[Remote PC]** **Enter the Container:** by entering following command in a new terminal window.
-
-```bash
-docker exec -it remote_pc_humble bash
-
-```
-
-Verify that you have docker shell, e.g. root@remote-pc-humble. You will not be able to execute the simulation software in your native shell. 
-
-**[Remote PC]** Bring up the TurtleBot3 with OpenMANIPULATOR-X into the Gazebo world with the following command in the docker shell.
-
-    ros2 launch turtlebot3_manipulation_gazebo gazebo.launch.py
-
-**[Remote PC]** To control the TurtleBot3 in the Gazebo simulation, the servo server node of MoveIt must be launched first. Open another Docker shell by opening another terminal window and entering the container on that terminal window. Type the following command in the new Docker shell.
-
-    ros2 launch turtlebot3_manipulation_moveit_config servo.launch.py
-        
- **[Remote PC]** Launch the keyboard teleoperation node. Open another Docker shell by repeating the previous steps, and type the following command in the new Docker shell.
-
-    ros2 run turtlebot3_manipulation_teleop turtlebot3_manipulation_teleop
-        
-The following keys are used to control the TurtleBot3. Try moving the turtlebot in the simulated space. Use O, K, L, and; keys to drive the TurtleBot3 platform.
-
-    Reading from keyboard
-    ---------------------------
-    Joint Control Keys:
-      1/q: Joint1 +/-
-      2/w: Joint2 +/-
-      3/e: Joint3 +/-
-      4/r: Joint4 +/-
-    Use o|p to open/close the gripper.
-    
-    Command Control Keys:
-      i: Move up
-      k: Move down
-      l: Move right
-      j: Move left
-      space bar: Move stop
-    ---------------------------
-    'ESC' to quit.
-
-## SLAM Simulation
-
-This manual is based on the following manual for ROS2 Humble.
-
-**(Original URL)**
-<https://emanual.robotis.com/docs/en/platform/turtlebot3/manipulation/#simulation>
-
-Note: Simulation for vanilla turtlebot 3 and turtlebot 3 with manipulator arm uses different software packages. However, this earlier section of the manual provides a better overview of SLAM. You might want to read up on the SLAM and Simulation section. 
-
-**(Original URL)**
-<https://emanual.robotis.com/docs/en/platform/turtlebot3/slam/>
-
-Close all terminals if you are coming from previous sections.
-
-**[Remote PC]** **Enter the Container:** by entering following command in a new terminal window.
-
-```bash
-docker exec -it remote_pc_humble bash
-
-```
-
-Verify that you have Docker shell, e.g. root@remote-pc-humble. You will not be able to execute the simulation outside docker shell. 
-
-**[Remote PC]** Bringup the TurtleBot3 with OpenMANIPULATOR-X into Gazebo world by typing the following command in the new Docker shell.
-
-    ros2 launch turtlebot3_manipulation_gazebo gazebo.launch.py
-
-**[Remote PC]** Launch the slam node. Open another Docker shell by repeating the steps to enter the container on another terminal window and type the following command.
-
-    ros2 launch turtlebot3_manipulation_cartographer cartographer.launch.py
-
-**[Remote PC]** To control the TurtleBot3 in the Gazebo simulation, the servo server node of MoveIt must be launched first. Open another Docker shell by repeating entering the container on another terminal window and type the following command.
-
-    ros2 launch turtlebot3_manipulation_moveit_config servo.launch.py
-    
-**[Remote PC]** Launch the keyboard teleoperation node. Open another Docker shell by repeating entering the container on another terminal window and type the following command.
-
-Use O, K, L, ; keys to drive the TurtleBot3 platform to create a good “map” of the environment.
-
-    ros2 run turtlebot3_manipulation_teleop turtlebot3_manipulation_teleop
-
-**[Remote PC]** Open a new terminal window and another Docker shell. Run the nav2_map_server to save the current map on RViz.
-
-    ros2 run nav2_map_server map_saver_cli -f ~/map
-
-## How to Launch SLAM with Modified SLAM Parameters
-
-You can change how the SLAM software behaves without recompiling anything by modifying certain SLAM parameters. Please read the tuning guide before trying to follow this section. 
-
-**[Remote PC]** Close all terminals. Open another Docker shell. 
-
-```bash
-docker exec -it remote_pc_humble bash
-
-```
-
-Verify that you have Docker shell, e.g. root@remote-pc-humble. You will not be able to execute the simulation outside docker shell. 
-
-**[Remote PC]** The configuration location can be accessed by following the terminal command. Go to the folder below inside the Docker container and look for the appropriate Lua script. Within nano, you can press Ctrl +O then Enter to save (write out), followed by Ctrl+X to exit. If you find that nano is not installed in your container, you can quickly install it with **sudo apt-get update && apt-get install -y nano**. You can also use vim (vi) to edit the parameter file.
-
-    cd ~/turtlebot3_ws/install/turtlebot3_manipulation_cartographer/share/turtlebot3_manipulation_cartographer/config
-    nano turtlebot3_2d.lua
-
-**[Remote PC]** After editing the lua script, bring up the TurtleBot3 with OpenMANIPULATOR-X into the Gazebo world. Open another Docker shell by repeating entering the container on another terminal window and type the following command.
-
-    ros2 launch turtlebot3_manipulation_gazebo gazebo.launch.py
-
-**[Remote PC]** Launch another Docker shell and launch cartographer with your modified Lua file with the following command. Always be ready to revert your changed Lua file in case you break the simulation.
-
-    ros2 launch turtlebot3_manipulation_cartographer cartographer.launch.py 
-
-## Slam Tuning Guide
-
-Reference:
-
-**(Original URL)**:
-<https://emanual.robotis.com/docs/en/platform/turtlebot3/slam/>
-
-In this assignment, you will demonstrate understanding of parameters in ROS2 software. Parameters are variables that can either be loaded during the launch process or changed during runtime, that alter the behavior of ROS2 software.
-
-The SLAM in ROS2 uses Cartographer ROS, which provides configuration options via a Lua file.
-
-The options are defined in turtlebot3_cartographer/config/turtlebot3_lds_2d.lua file. (Note: Exact file name and file location might differ.) For more details about each option, please refer to the Cartographer ROS official documentation.
-
-**Note that some slam parameter changes might break your simulation.**
-
+Then please run Step 10 again to see the effect. Some changes can stop SLAM from working, so please write down the original value first. Removing the container also restores the original file.
 
 * `MAP_BUILDER.use_trajectory_builder_2d`
     * This option sets the type of SLAM.
@@ -363,91 +599,12 @@ The options are defined in turtlebot3_cartographer/config/turtlebot3_lds_2d.lua 
 
 * `POSE_GRAPH.constraint_builder.global_localization_min_score`
     * **Global SLAM:** Threshold below which global localizations are not trusted.
-      
-## Navigation Simulation
 
-This manual is based on the following manual for ROS2 Humble.
+### Navigation Parameters
 
-**(Original URL)**
-<https://emanual.robotis.com/docs/en/platform/turtlebot3/manipulation/#simulation>
+These parameters are in the copy of the settings file that you made in Step 15, `my_nav_params.yaml`. Some changes can stop the navigation from working. The ROBOTIS page about these parameters is <https://emanual.robotis.com/docs/en/platform/turtlebot3/navigation/#navigation>.
 
-Note: Simulation for vanilla turtlebot 3 and turtlebot 3 with manipulator arm uses different software packages. However, you might want to read up on the Navigation and Simulation section for base turtlebot 3. 
-
-**(Original URL)**
-<https://emanual.robotis.com/docs/en/platform/turtlebot3/navigation/>
-
-Close all terminals if you are coming from previous sections.
-
-**[Remote PC]** **Enter the Container:**
-
-```bash
-docker exec -it remote_pc_humble bash
-
-```
-
-Verify that you have Docker shell, e.g. root@remote-pc-humble. You will not be able to execute the simulation outside docker shell. 
-
-**[Remote PC]** Bringup the TurtleBot3 with OpenMANIPULATOR-X into the Gazebo world with the following command inside the Docker shell.
-
-    ros2 launch turtlebot3_manipulation_gazebo gazebo.launch.py
-
- **[Remote PC]** Open another Docker shell on Remote PC. Launch the navigation file using the following command. Note that you are referring to map.yaml file created in the previous step for SLAM. This would launch a GUI program called Rviz along with the Gazebo Simulation Window.
-
-    ros2 launch turtlebot3_manipulation_navigation2 navigation2.launch.py map_yaml_file:=$HOME/map.yaml
-
- **[Remote PC]** Click on the 2D Nav Goal button in the RViz menu GUI.
-
- **[Remote PC]** Click on the map to set the destination of the robot and drag the green arrow toward the direction where the robot will be facing. 
-
-This green arrow is a marker that can specify the destination of the robot.
-The root of the arrow is the x, y coordinates of the destination, and the angle  is determined by the orientation of the arrow.
-As soon as x, y, and targets are set, TurtleBot3 will immediately start moving to the destination.
-
-**If you can see a loaded map while following the steps, but find that buttons such as 2D Nav Goal do nothing, you might have broken some configuration. To fix this, you might want to compose down and rebuild the container in your account. Refer to the above instructions to do this.**
-
-Recall from SLAM that you can tune parameters. You can also tune Navigation parameters by modifying the appropriate YAML file. Please read the tuning guide before trying to tune. For people using their own PC, please also refer to the last section of the appendix.
-
-## How to Launch with Modified Navigation 2 Parameters
-
-You can change how the Navigation software behaves by modifying certain Navigation 2 parameters. Please read the tuning guide before trying to follow this section. 
-
-**[Remote PC]** **Enter the Container:**
-
-```bash
-docker exec -it remote_pc_humble bash
-
-```
-
-Verify that you have Docker shell, e.g., root@remote-pc-humble. You will not be able to execute the simulation outside docker shell. 
-
-**[Remote PC]** The configuration location can be accessed by following the terminal command inside the Docker shell. Go to the folder below and modify the appropriate Lua script. Within nano, you can press Ctrl +O then Enter to save (write out), followed by Ctrl+X to exit. If you find that nano is not installed in your container, you can quickly install it with **sudo apt-get update && apt-get install -y nano**. You can also use vim (vi) to edit the parameter file.
-
-    cd ~/turtlebot3_ws/install/turtlebot3_manipulation_navigation2/share/turtlebot3_manipulation_navigation2/param
-    nano turtlebot3.yaml
-
-**[Remote PC]**   Bringup the TurtleBot3 with OpenMANIPULATOR-X into Gazebo world with the following command after opening another terminal window and entering another window of Docker shell.
-
-    ros2 launch turtlebot3_manipulation_gazebo gazebo.launch.py
-
-**[Remote PC]** Inside the Docker shell, load your custom configuration YAML file by changing the launch command. Always be ready to revert your changed YAML file in case you break the simulation.
-
-    ros2 launch turtlebot3_manipulation_navigation2 navigation2.launch.py map_yaml_file:=$HOME/map.yaml 
-
-## Navigation Tuning Guide
-
-Just like SLAM, you will demonstrate your understanding of parameters in ROS2 software with Navigation2.
-
-The Navigation2 stack has many unique parameters that change performance for different robots. Although it’s similar to the ROS1 Navigation, please refer to the Configuration Guide of Navigation2 or the ROS Navigation Tuning Guide by Kaiyu Zheng for more details.
-
-**Note that some navigation parameter changes might break your simulation.**
-
-Reference:
-<https://emanual.robotis.com/docs/en/platform/turtlebot3/navigation/#navigation>
-
-Note: The YAML file location is different in this guide
- 
-### Costmap Parameters
-*Parameters defined in: `${TB3_MODEL}.yaml`*
+#### Costmap Parameters
 
 * `inflation_layer.inflation_radius`
   * This parameter creates an inflation area around the obstacle. The path is planned so that it does not cross this area. It is safe to set this larger than the robot radius. For more information, please refer to the `costmap_2d` wiki.
@@ -456,8 +613,7 @@ Note: The YAML file location is different in this guide
   * This is an inverse proportional factor multiplied by the value of the costmap. If this parameter is increased, the costmap value decreases.
   * The optimal path for the robot to pass through obstacles is to take a median path between them. Setting a smaller value for this parameter will create a path farther from the obstacles.
 
-### dwb_controller
-*Parameters defined in: `${TB3_MODEL}.yaml`*
+#### dwb_controller
 
 * `max_vel_x`
   * Sets the maximum value of translational velocity.
@@ -514,80 +670,27 @@ Note: The YAML file location is different in this guide
   * Sets the forward simulation time in seconds.
   * Setting this too small makes it difficult for the robot to pass narrow spaces, while a large value limits dynamic turns. *You can observe the differences in the length of the yellow line in the simulation path.*
 
-# Video Demo Requirements 
+---
 
-Refer to the introduction to the assignment submission requirement.
+## Appendix (Optional): Using Your Own Computer
 
-The demonstration must clearly show the successful completion of the following four parts in order. 
+You may use your own computer for the simulator and for controlling the real robot. This can be helpful, because the time with the laptops in the robot room is limited.
 
-## Part A: Teleoperation 
+**Please note:** We cannot help you fix problems on your own computer. Please choose this option only if you are comfortable with solving software problems by yourself.
 
-The goal here is to show you can manually control both the robot's base 
+**What your computer needs:**
 
-- Launch Simulation: Start the Gazebo world and the necessary nodes for teleoperation
-- Base Movement: Using the keyboard teleoperation node, demonstrate control of the mobile base. You must show the robot moving forward, backward, and turning both left and right.
+- A 64-bit Intel or AMD (x86) processor, and Ubuntu 24.04. Other operating systems, WSL2, and virtual machines are not tested.
+- A relatively modern Nvidia graphics card.
+- A microphone and a speaker, which you will need for Assignment 5.
 
+Please run all of the following commands in an ordinary terminal on your computer.
 
-## Part B: SLAM (Simultaneous Localization and Mapping) 
+1. **Install Ubuntu 24.04 LTS (64bit, Desktop)**. We recommend not using WSL2 or any other virtualization.
 
-This part demonstrates your ability to map an unknown environment.
-
-- Launch SLAM: With the simulation running, launch the Cartographer SLAM node.
-- Build the Map: Use the teleoperation node to drive the robot around the Gazebo environment. Your video must show the map being constructed in real-time within RViz. Drive enough to create a reasonably complete and accurate map of the world.
-- Save the Map: Once the map is complete, execute the map_saver_cli command in a new terminal to save your map.
-
-## Part C: Autonomous Navigation 
-
-This part shows you can use your generated map to have the robot navigate autonomously to specific goals.
-
-Launch Navigation: Relaunch the simulation and start the Navigation2 stack, making sure to load the map you saved in Part B.
-Localize the Robot: In RViz, confirm the robot's initial position is correct. If it's not, use the "2D Pose Estimate" tool to set its correct starting position and orientation on the map.
-
-- Navigate to Goals: Use the "2D Nav Goal" tool in RViz to assign two sequential goals for the robot:
-- Goal 1: Set a destination in a clear, open area.
-- Goal 2: Set a destination that requires the robot to navigate around at least one obstacle 
-- Show the Path: For each goal, ensure the video clearly shows the global path planned by the navigation stack and the robot smoothly following that path to arrive at its destination. 
-
-## Part D: Parameter Investigation 
-
-This final section demonstrates that you have explored the configuration files and understand how tuning parameters can affect robot behavior.
-
-- Choose a Parameter: Select one parameter from either the SLAM configuration (turtlebot3.lua) or the Navigation2 configuration (turtlebot3.yaml). Note: Exact Lua and YAML file names can be different.
-- Modify It: Change its value significantly (e.g., double or halve the default value).
-- Demonstrate the Effect: Briefly re-run the relevant task (SLAM or Navigation) and show the resulting change in the robot's behavior.
-
-Explain Your Findings: In your narration, clearly state:
-
-- Which file and parameter did you modify?
-- The original value and the new value.
-- A brief explanation of the observed effect (e.g., "By increasing the inflation_radius from 0.2 to 1.0, the robot now plans paths that stay much further away from walls, treating them as larger obstacles.").
-
-# Appendix
-
-# [Guide] [Optional] How to Install Required Software on Your Own PC 
-
-While we highly recommend that you use the provided Laptop, you can choose to use your own portable PC for simulations and physical robot control. This might be beneficial for you, as access to the robot is limited by logistical constraints. 
-
-The hardware requirement is hardware capable of supporting the Ubuntu 24 Operating System with a relatively modern Nvidia GPU, a microphone, and a speaker. While Docker is designed to allow portability across Operating Systems, some hardware passthrough might break with other operating system configurations not tested by us. 
-
-The following instructions are based on a manual provided by the manufacturer, Robotis. We are using the ROS 2 version Humble.  Please select Humble on the website.
-
-**(Original URL)**
-<https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/#pc-setup>
-
-For your information, you can also try following the instructions from the above URL to install robot packages locally on **Ubuntu 22.04** PC for milestones 1 to 3. However, Artificial Intelligence materials from Milestones 4 onwards are not supported by the local installation. 
-
-## Preparing ROS 2 Environment for Your PC as ‘Remote PC’ with Docker. 
-
-### Note: if you choose to develop with your own PC, we will not help troubleshoot or support your environment. We expect you to have reasonable knowledge in computer science to debug any errors if you are to follow this optional guide.
-
-1) **Install Ubuntu 24.04 LTS (64bit, Desktop)**. We recommend not using WSL2 or any other virtualization.
-
-```bash
 <https://ubuntu.com/download/desktop>
-```
 
-2) **Install essential software on your Host PC by executing the following command on the Host Terminal Window**:
+2. **Install essential software on your Host PC**:
 
 ```bash
 sudo apt -y install vim
@@ -596,32 +699,27 @@ sudo apt -y install openssh-server
 sudo apt -y install curl
 ```
 
-You may want to remap the shortcut keys of Copy and Paste in your terminal.
+3. **Set up Network**:
 
-3) **Set up Network**:
+Please add two WiFi connections: your internet connection, for example TXST-Bobcats, and `small_blue_wifi`, the robot's private network, which you will need from Assignment 2 onwards.
 
-Set up wifi connection settings to your internet, such as TXST-Bobcats wifi and Local Wifi connection for Small_Blue_Wifi (for the local network environment for Turtlebot 3’s Single Board Computer)
-
-Run ifconfig to see the IP of remote-pc while being connected to Small_Blue_Wifi. Remember the IP as IP_OF_REMOTE_PC.
-
-4) **Update Ubuntu software for the Host PC by executing the following on the Host's Terminal Window**:
+4. **Update Ubuntu software for the Host PC**:
 
 ```bash
 sudo apt-get update
 sudo apt-get upgrade
 ```
 
-Now, we need to set up the Docker engine on your host machine. Follow these steps to install Docker from the official repository.
-    [<https://docs.docker.com/engine/install/ubuntu//> ](https://docs.docker.com/engine/install/ubuntu/)
+The next steps install Docker from its official repository. They follow this page:
+<https://docs.docker.com/engine/install/ubuntu/>
 
-
-5) **Remove conflicting packages (if any) by executing the following on the Host's Terminal Window:**
+5. **Remove conflicting packages (if any):**
 
 ```bash
 sudo apt-get remove docker docker-engine docker.io containerd runc
 ```
 
-6) **Set up the repository by executing the following on the Host's Terminal Window:**
+6. **Set up the repository:**
 
 ```bash
 sudo apt-get update
@@ -629,10 +727,9 @@ sudo apt-get install ca-certificates curl gnupg
 sudo install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 sudo chmod a+r /etc/apt/keyrings/docker.gpg
-
 ```
 
-7) **Add the repository to Apt sources by executing the following on the Host's Terminal Window:**
+7. **Add the repository to Apt sources:**
 
 ```bash
 echo \
@@ -640,35 +737,29 @@ echo \
   $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
   sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 sudo apt-get update
-
 ```
 
-8) **Install Docker packages by executing the following on the Host's Terminal Window:**
+8. **Install Docker packages:**
 
 ```bash
 sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-
 ```
 
-
-9) **Manage Docker as a non-root user by executing the following on the Host's Terminal Window:**
+9. **Manage Docker as a non-root user:**
 To avoid typing `sudo` for every Docker command, add your user to the Docker group:
 
 ```bash
 sudo usermod -aG docker $USER
 newgrp docker
-
 ```
 
-
-10) **Verify Installation by executing the following on the Host's Terminal Window:** If you are getting permission errors, you might need to reboot your computer after adding your user to the Docker group. Alternatively, for a temporary solution, you can add sudo in front of all the commands for Docker. 
+10. **Verify Installation:** If you are getting permission errors, you might need to reboot your computer after adding your user to the Docker group. Alternatively, for a temporary solution, you can add sudo in front of all the commands for Docker.
 
 ```bash
 docker run hello-world
-
 ```
 
-11) **Configure the repository for NVIDIA Container Toolkit by executing the following on the Host's Terminal Window:**
+11. **Configure the repository for NVIDIA Container Toolkit:**
 To allow the Docker container to access your GPU (essential for Gazebo simulation and AI tasks), you must install the NVIDIA Container Toolkit.
 
 ```bash
@@ -676,24 +767,21 @@ curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dear
   && curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
   sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
   sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
-
 ```
 
-12) **Install the NVIDIA toolkit by executing the following on the Host's Terminal Window:**
+12. **Install the NVIDIA toolkit:**
 ```bash
 sudo apt-get update
 sudo apt-get install -y nvidia-container-toolkit
-
 ```
 
-13) **Configure Docker runtime and restart by executing the following on the Host's Terminal Window:**
+13. **Configure Docker runtime and restart:**
 ```bash
 sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
-
 ```
 
-14) **Clone the course Docker repository by executing the following on the Host's Terminal Window:**
+14. **Clone the course Docker repository:**
 
 ```bash
 mkdir -p ~/turtlebot_docker
@@ -704,26 +792,28 @@ cp Robotics_Assignment_1/Dockerfile Dockerfile
 cp Robotics_Assignment_1/docker-compose.yml docker-compose.yml
 ```
 
-15) **Build and Start the Container by executing the following on the Host's Terminal Window:**
+15. **Build and Start the Container:**
 We have provided a `docker-compose.yml` file that automates the build process and sets up the necessary volume mappings (shared folders) and display settings.
 ```bash
-# Build and start the container in detached mode
-docker compose up -d --build
-
+cd ~/turtlebot_docker
+HOST_UID=$(id -u) USER_HOME=$HOME docker compose up -d --build
 ```
 
 *Note: This process may take a long time depending on your internet speed as it downloads ROS 2 Humble and builds the simulation packages.*
 
-16) **Enable GUI Permissions by executing the following on the Host's Terminal Window:**
+16. **Enable GUI Permissions:**
 Since the simulation runs inside Docker but displays on your host screen, you need to allow local connections to the X server:
 ```bash
 xhost +local:root
-
 ```
 *You may need to run this command again if you restart your computer.*
 
-Once the container is built and running, you can enter it and run the simulation examples by following the instructions meant for the provided laptop. 
+When the container is running, please continue with [Step 5](#step-5-open-a-docker-terminal).
 
+---
 
+## Change Log
 
-
+- **v2.0:** Rewritten as numbered steps. Navigation in the simulator now uses the simulator's clock, and maps are saved in the shared folder.
+- **v1.1:** Added how to reset the Docker container, and updated the Nav2 instructions.
+- **v1.0:** Added support for the latest Nvidia GPUs, and moved the Docker environment to Ubuntu 22.04 and ROS 2 Humble.
